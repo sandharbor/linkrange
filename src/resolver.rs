@@ -41,7 +41,7 @@ fn rank(format: &str) -> usize {
         "excalidraw" => 2,
         "css" | "js" => 3,
         "png" | "jpg" | "jpeg" | "gif" | "svg" | "webp" | "bmp" | "avif" => 4,
-        "pdf" | "txt" => 5,
+        "pdf" | "json" | "txt" => 5,
         _ => 6,
     }
 }

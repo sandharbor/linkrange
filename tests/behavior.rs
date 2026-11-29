@@ -74,6 +74,43 @@ fn field(key: &str) -> FrontmatterField {
 }
 
 #[test]
+fn json_and_plain_text_are_linked_terminal_assets_with_their_original_formats() {
+    let f = Fixture::new();
+    f.write(
+        "index.html",
+        r#"<a href="data/settings.json">Data</a><a href="data/notes.txt">Text</a><a href="data/legacy.txt">Legacy bytes</a>"#,
+    );
+    f.write(
+        "data/settings.json",
+        r#"{"message":"[[Hidden]]","markup":"<a href='Beyond.md'>link</a>"}"#,
+    );
+    f.write(
+        "data/notes.txt",
+        "[[Hidden]]\n[do not traverse](Beyond.md)\r\n",
+    );
+    f.write("data/legacy.txt", [0xff, 0x00, 0x80]);
+    f.write("Hidden.md", "hidden");
+    f.write("Beyond.md", "beyond");
+    let response = query(&f.request(&["index.html"], 5, 0)).unwrap();
+    assert_eq!(
+        paths(&response),
+        [
+            "data/legacy.txt",
+            "data/notes.txt",
+            "data/settings.json",
+            "index.html"
+        ]
+    );
+    assert_eq!(node(&response, "data/settings.json").file.format, "json");
+    assert_eq!(node(&response, "data/notes.txt").file.format, "txt");
+    let folder = query(&f.request(&["data"], 5, 0)).unwrap();
+    assert_eq!(
+        paths(&folder),
+        ["data/legacy.txt", "data/notes.txt", "data/settings.json"]
+    );
+}
+
+#[test]
 fn every_hop_consumes_both_budgets_for_files_folders_and_mixed_starts() {
     // Given one outbound hop uses the last incoming allowance.
     let f = Fixture::new();

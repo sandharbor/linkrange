@@ -459,7 +459,7 @@ fn load_once(root: &Path, options: &IndexOptions) -> Result<Index> {
         }
         let text_format = matches!(
             path.extension().and_then(|ext| ext.to_str()),
-            Some("md" | "html" | "svg" | "css" | "js" | "txt")
+            Some("md" | "html" | "svg" | "css" | "js")
         );
         if text_format && std::str::from_utf8(&bytes).is_err() {
             fail_or_record(options, &mut inventory, name, "Text source is not UTF-8")?;

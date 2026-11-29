@@ -50,6 +50,7 @@ pub const KNOWN_FILE_TYPE_EXTENSIONS: &[&str] = &[
     "html",
     "css",
     "js",
+    "json",
     "jpg",
     "jpeg",
     "png",

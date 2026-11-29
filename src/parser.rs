@@ -89,7 +89,7 @@ const IMAGE_EXTENSIONS_MAIN: &[&str] = &[
 pub(crate) const AUDIO_EXTENSIONS: &[&str] =
     &["mp3", "wav", "m4a", "3gp", "flac", "ogg", "oga", "opus"];
 pub(crate) const VIDEO_EXTENSIONS: &[&str] = &["mp4", "webm", "ogv", "mov", "mkv"];
-const TEXT_SOURCE_EXTENSIONS: &[&str] = &["md", "html", "css", "js"];
+const TEXT_SOURCE_EXTENSIONS: &[&str] = &["md", "html", "css", "js", "json", "txt"];
 
 pub(crate) fn is_supported_source_extension(extension: &str) -> bool {
     TEXT_SOURCE_EXTENSIONS.contains(&extension)
@@ -132,7 +132,7 @@ fn extract_page_identifier(path: &std::path::Path, base_dir: &std::path::Path) -
         let stem_candidate = &file_name_full[..dot_pos];
         let mut ext = file_name_full[dot_pos + 1..].to_lowercase();
 
-        const KNOWN_PARSEABLE_EXTENSIONS: &[&str] = &["md", "html", "css", "js", "txt"];
+        const KNOWN_PARSEABLE_EXTENSIONS: &[&str] = &["md", "html", "css", "js", "json", "txt"];
         const KNOWN_OTHER_DOCUMENT_EXTENSIONS: &[&str] = &["pdf"];
 
         if !(KNOWN_PARSEABLE_EXTENSIONS.contains(&ext.as_str())

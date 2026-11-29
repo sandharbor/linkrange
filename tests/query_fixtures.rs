@@ -114,6 +114,19 @@ fn query_results_match_fixture_expectations() {
         .filter(|path| path.to_string_lossy().ends_with(".query.json"))
         .collect();
     assert!(!query_files.is_empty(), "No query fixtures were found");
+    // Expectation sidecars are test metadata, not source data. JSON source files
+    // are supported, so stage the actual authored files without those sidecars.
+    let staged = tempfile::tempdir().unwrap();
+    for file in &files {
+        let name = file.file_name().unwrap().to_string_lossy();
+        if file.starts_with(fixture.join("sources"))
+            && !(name.contains(".nodespec-") && name.ends_with(".json"))
+        {
+            let target = staged.path().join(file.strip_prefix(&fixture).unwrap());
+            fs::create_dir_all(target.parent().unwrap()).unwrap();
+            fs::copy(file, target).unwrap();
+        }
+    }
     let cache = tempfile::tempdir().unwrap();
     let mut errors = Vec::new();
     let mut assertions = 0;
@@ -187,6 +200,15 @@ fn query_results_match_fixture_expectations() {
             cache_directory: Some(cache.path().into()),
             ..Default::default()
         };
+        let sources = sources
+            .into_iter()
+            .map(|source| Source {
+                directory: staged
+                    .path()
+                    .join(source.directory.strip_prefix(&fixture).unwrap()),
+                ..source
+            })
+            .collect::<Vec<_>>();
         let graph = Graph::open(&sources, &options).unwrap();
         let normal = graph.query(&case.query).unwrap();
         let mut output = serde_json::to_value(&normal).unwrap();
